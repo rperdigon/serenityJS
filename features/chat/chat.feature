@@ -4,7 +4,6 @@ Feature: Radio buttons
   Background:
     Given Alice go to web "https://the-internet.herokuapp.com/chat"
 
-  @toDo
   Scenario Outline: The user can chat with other users
     In order to get access to the protected resource
     As a user with the correct credentials

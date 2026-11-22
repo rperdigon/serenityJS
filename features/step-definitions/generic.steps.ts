@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { Ensure, equals, includes } from '@serenity-js/assertions';
 import { Actor, actorInTheSpotlight, AssertionError, Wait } from '@serenity-js/core';
-import { Click, Enter, isClickable, isEnabled, isVisible, Navigate } from '@serenity-js/web';
+import { Click, Enter, Hover, isClickable, isEnabled, isVisible, Navigate } from '@serenity-js/web';
 
 import { PageFactory, SetCurrentPage } from '../../test/pages/factory/PageFactory';
 import { resolveElementExpectation, Timeouts } from '../../test/waits';
@@ -108,6 +108,22 @@ When('click on {string}', async (element: string) => {
     await actorInTheSpotlight().attemptsTo(
         Wait.upTo(Timeouts.DEFAULT).until(target, isClickable()),
         Click.on(target),
+    );
+});
+
+/**
+ * Hover on a named element on the current page.
+ * Waits for the element to be clickable first.
+ *
+ * @param {string} element - The locator key registered in the current page object.
+ * @example When hover on "loginButton"
+ */
+When('hover on {string}', async (element: string) => {
+    const target = PageFactory.getCurrentPage().getElement(element);
+
+    await actorInTheSpotlight().attemptsTo(
+        Wait.upTo(Timeouts.DEFAULT).until(target, isClickable()),
+        Hover.over(target)
     );
 });
 

@@ -3,5 +3,6 @@ export const TEXT_BASE = {
     SECURE_AREA: "Secure Area",
     BASIC_AUTH: "Basic Auth",
     RADIO_BUTTONS: "Radio Buttons",
-    CHAT: "Chat"
+    CHAT: "Chat",
+    HOVERS: "Hovers"
 } as const;
