@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { Ensure, equals, includes } from '@serenity-js/assertions';
 import { Actor, actorInTheSpotlight, AssertionError, Wait } from '@serenity-js/core';
-import { Click, Enter, Hover, isClickable, isEnabled, isVisible, Navigate } from '@serenity-js/web';
+import { Click, Enter, Hover, isClickable, isEnabled, isVisible, Navigate, Select, Selected } from '@serenity-js/web';
 
 import { PageFactory, SetCurrentPage } from '../../test/pages/factory/PageFactory';
 import { resolveElementExpectation, Timeouts } from '../../test/waits';
@@ -173,5 +173,55 @@ When('send text {string} into {string}', async (text: string, element: string) =
     await actorInTheSpotlight().attemptsTo(
         Wait.upTo(Timeouts.DEFAULT).until(target, isEnabled()),
         Enter.theValue(text).into(target),
+    );
+});
+
+/**
+ * Selects an option from a native dropdown (<select>) by its visible text.
+ * Waits for the element to be enabled first.
+ *
+ * @param {string} option - The visible text of the option to select.
+ * @param {string} element - The locator key of the dropdown.
+ * @example When select option "Option 1" from "dropdown"
+ */
+When('select option {string} from {string}', async (option: string, element: string) => {
+    const target = PageFactory.getCurrentPage().getElement(element);
+
+    await actorInTheSpotlight().attemptsTo(
+        Wait.upTo(Timeouts.DEFAULT).until(target, isEnabled()),
+        Select.option(option).from(target),
+    );
+});
+
+/**
+ * Selects an option from a native dropdown (<select>) by its value attribute.
+ * Waits for the element to be enabled first.
+ *
+ * @param {string} value - The value attribute of the option to select.
+ * @param {string} element - The locator key of the dropdown.
+ * @example When select value "2" from "dropdown"
+ */
+When('select value {string} from {string}', async (value: string, element: string) => {
+    const target = PageFactory.getCurrentPage().getElement(element);
+
+    await actorInTheSpotlight().attemptsTo(
+        Wait.upTo(Timeouts.DEFAULT).until(target, isEnabled()),
+        Select.value(value).from(target),
+    );
+});
+
+/**
+ * Verifies that the selected option's visible text in a dropdown equals the expected value.
+ *
+ * @param {string} element - The locator key of the dropdown.
+ * @param {string} option - Expected visible text of the selected option.
+ * @example Then verify the selected option of "dropdown" is "Option 1"
+ */
+Then('verify the selected option of {string} is {string}', async (element: string, option: string) => {
+    const target = PageFactory.getCurrentPage().getElement(element);
+
+    await actorInTheSpotlight().attemptsTo(
+        Wait.upTo(Timeouts.DEFAULT).until(Selected.optionIn(target), equals(option)),
+        Ensure.that(Selected.optionIn(target), equals(option)),
     );
 });

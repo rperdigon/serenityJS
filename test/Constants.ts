@@ -4,5 +4,6 @@ export const TEXT_BASE = {
     BASIC_AUTH: "Basic Auth",
     RADIO_BUTTONS: "Radio Buttons",
     CHAT: "Chat",
-    HOVERS: "Hovers"
+    HOVERS: "Hovers",
+    DROPDOWN: "Dropdown"
 } as const;
