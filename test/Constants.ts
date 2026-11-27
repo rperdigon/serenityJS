@@ -5,5 +5,6 @@ export const TEXT_BASE = {
     RADIO_BUTTONS: "Radio Buttons",
     CHAT: "Chat",
     HOVERS: "Hovers",
-    DROPDOWN: "Dropdown"
+    DROPDOWN: "Dropdown",
+    DOWNLOADER: "Downloader"
 } as const;

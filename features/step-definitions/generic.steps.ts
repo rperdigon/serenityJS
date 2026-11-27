@@ -1,7 +1,10 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { Ensure, equals, includes } from '@serenity-js/assertions';
 import { Actor, actorInTheSpotlight, AssertionError, Wait } from '@serenity-js/core';
-import { Click, Enter, Hover, isClickable, isEnabled, isVisible, Navigate, Select, Selected } from '@serenity-js/web';
+import { PlaywrightPage } from '@serenity-js/playwright';
+import { BrowseTheWeb, Click, Enter, Hover, isClickable, isEnabled, isVisible, Navigate, Select, Selected } from '@serenity-js/web';
+import { promises as fs } from 'node:fs';
+import * as path from 'node:path';
 
 import { PageFactory, SetCurrentPage } from '../../test/pages/factory/PageFactory';
 import { resolveElementExpectation, Timeouts } from '../../test/waits';
@@ -223,5 +226,98 @@ Then('verify the selected option of {string} is {string}', async (element: strin
     await actorInTheSpotlight().attemptsTo(
         Wait.upTo(Timeouts.DEFAULT).until(Selected.optionIn(target), equals(option)),
         Ensure.that(Selected.optionIn(target), equals(option)),
+    );
+});
+
+// Reutiliza codigo a partir de este punto y refactoriza los metodos en adelante:
+
+const DOWNLOAD_DIR = path.resolve(process.cwd(), 'test-results', 'downloads');
+
+let downloadedFilePath: string | undefined;
+let downloadedFileName: string | undefined;
+
+/**
+ * Downloads a file from a named element.
+ *
+ * @example When download file "some-file.txt" from "downloadFile"
+ */
+When('download file {string} from {string}', async (expectedFileName: string, element: string) => {
+    const target = PageFactory.getCurrentPage().getElement(element);
+
+    // Click on the element to download the file.
+    await actorInTheSpotlight().attemptsTo(
+        Wait.upTo(Timeouts.DEFAULT).until(target, isClickable()),
+        Click.on(target),
+    );
+
+    const actor = actorInTheSpotlight();
+
+    // Obtain the underlying Playwright Page.
+    const serenityPage = await BrowseTheWeb.as(actor).currentPage() as PlaywrightPage;
+    const page = await serenityPage.nativePage();
+
+    // // Register the download listener BEFORE clicking.
+    const downloadPromise = page.waitForEvent('download', {
+        timeout: Timeouts.DEFAULT.inMilliseconds(),
+    });
+
+    await actorInTheSpotlight().attemptsTo(
+        Wait.upTo(Timeouts.DEFAULT).until(target, isClickable()),
+        Click.on(target),
+    );
+
+
+    const download = await downloadPromise;
+
+    downloadedFileName = download.suggestedFilename();
+
+    if (downloadedFileName !== expectedFileName) {
+        throw new Error(
+            `Expected downloaded file "${expectedFileName}", ` +
+            `but received "${downloadedFileName}".`,
+        );
+    }
+
+    downloadedFilePath = path.join(
+        DOWNLOAD_DIR,
+        downloadedFileName,
+    );
+
+    await download.saveAs(downloadedFilePath);
+
+    const failure = await download.failure();
+
+    if (failure) {
+        throw new Error(`Download failed: ${failure}`);
+    }
+});
+
+/**
+ * Verifies that the downloaded file exists.
+ */
+Then('verify the downloaded file exists', async () => {
+    if (!downloadedFilePath) {
+        throw new Error('No downloaded file has been registered.');
+    }
+
+    const stats = await fs.stat(downloadedFilePath);
+
+    await actorInTheSpotlight().attemptsTo(
+        Ensure.that(stats.isFile(), equals(true)),
+    );
+});
+
+/**
+ * Verifies that the downloaded file is not empty.
+ */
+Then('verify the downloaded file is not empty', async () => {
+    if (!downloadedFilePath) {
+        throw new Error('No downloaded file has been registered.');
+    }
+
+    const stats = await fs.stat(downloadedFilePath);
+
+    await actorInTheSpotlight().attemptsTo(
+        Ensure.that(stats.size > 0, equals(true)),
     );
 });
