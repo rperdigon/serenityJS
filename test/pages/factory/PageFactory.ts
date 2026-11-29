@@ -11,6 +11,7 @@ import { ChatPage } from '../ChatPage';
 import { HoversPage } from '../HoversPage';
 import { DropdownPage } from '../DropdownPage';
 import { DownloaderPage } from '../DownloaderPage';
+import { AddRemoveElementsPage } from '../AddRemoveElementsPage';
 
 // Todo lo que exporta el barrel
 
@@ -35,6 +36,7 @@ export class PageFactory {
     PageFactory.pageMap.set(TEXT_BASE.HOVERS, new HoversPage());
     PageFactory.pageMap.set(TEXT_BASE.DROPDOWN, new DropdownPage());
     PageFactory.pageMap.set(TEXT_BASE.DOWNLOADER, new DownloaderPage());
+    PageFactory.pageMap.set(TEXT_BASE.ADD_REMOVE_ELEMENTS, new AddRemoveElementsPage());
     }
 
     /**

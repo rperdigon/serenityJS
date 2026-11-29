@@ -4,7 +4,6 @@ Feature: hover
   Background:
     Given Alice go to web "https://the-internet.herokuapp.com/download"
 
-  @toDo
   Scenario Outline: Hover on elements
     The user hover on elements in the page
     In order to get access to the protected resource

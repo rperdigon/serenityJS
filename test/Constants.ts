@@ -6,5 +6,6 @@ export const TEXT_BASE = {
     CHAT: "Chat",
     HOVERS: "Hovers",
     DROPDOWN: "Dropdown",
-    DOWNLOADER: "Downloader"
+    DOWNLOADER: "Downloader",
+    ADD_REMOVE_ELEMENTS: "Add Remove Elements"
 } as const;
